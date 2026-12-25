@@ -31,6 +31,19 @@ function jaxify(string) {
     return mystring;
 }
 
+// MathJax 4 may load font data asynchronously even for ordinary formulas.
+// Wait for startup and use its promise-based typesetting API.
+function typesetMathJax4(container) {
+    const mathjax = MathJax;
+    Promise.resolve(mathjax.startup && mathjax.startup.promise)
+        .then(() => {
+            if (typeof mathjax.typesetPromise === 'function') {
+                return mathjax.typesetPromise([container]);
+            }
+        })
+        .catch(error => console.error('MathJax typesetting failed:', error));
+}
+
 // Base class for question types
 class Question {
     static registry = {};
@@ -114,6 +127,8 @@ class Question {
             const v = MathJax.version;
             if (v[0] === '2') {
                 MathJax.Hub.Queue(['Typeset', MathJax.Hub]);
+            } else if (v[0] === '4') {
+                typesetMathJax4(container);
             } else {
                 MathJax.typeset([container]);
             }

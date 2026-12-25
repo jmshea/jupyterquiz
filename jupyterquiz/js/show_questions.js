@@ -41,14 +41,21 @@ function show_questions(json, container) {
     }
 
     // Trigger MathJax typesetting if available
-    if (typeof MathJax != 'undefined') {
+    if (typeof MathJax !== 'undefined' && MathJax.version && MathJax.version[0] === "4") {
+        typesetMathJax4(container);
+    } else if (typeof MathJax != 'undefined') {
         console.log("MathJax version", MathJax.version);
         var version = MathJax.version;
         setTimeout(function(){
             var version = MathJax.version;
             console.log('After sleep, MathJax version', version);
+            if (typeof version === 'undefined') {
+                return;
+            }
             if (version[0] == "2") {
                 MathJax.Hub.Queue(["Typeset", MathJax.Hub]);
+            } else if (version[0] == "4") {
+                typesetMathJax4(container);
             } else if (version[0] == "3") {
                 if (MathJax.hasOwnProperty('typeset') ) {
                     MathJax.typeset([container]);
