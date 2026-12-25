@@ -124,6 +124,8 @@ function check_numeric(ths, event) {
                 MathJax.Hub.Queue(["Typeset", MathJax.Hub]);
             } else if (version[0] == "3") {
                 MathJax.typeset([fb]);
+            } else if (version[0] == "4") {
+                typesetMathJax4(fb);
             }
         } else {
             console.log('MathJax not detected');
